@@ -17,8 +17,8 @@ def run(script, *args):
 
 
 def write(folder, name, text):
-    os.makedirs(os.path.join(folder, ".cc-flow"), exist_ok=True)
-    with open(os.path.join(folder, ".cc-flow", name), "w", encoding="utf-8") as handle:
+    os.makedirs(os.path.join(folder, ".atedgi-flow"), exist_ok=True)
+    with open(os.path.join(folder, ".atedgi-flow", name), "w", encoding="utf-8") as handle:
         handle.write(text)
 
 
@@ -54,7 +54,7 @@ class Config(unittest.TestCase):
     def test_missing_config_points_to_setup(self):
         done = run("config.py", self.repo)
         self.assertEqual(done.returncode, 1)
-        self.assertIn("/cc-flow:setup", done.stderr)
+        self.assertIn("/atedgi-flow:setup", done.stderr)
 
     def test_personal_file_overrides_key_by_key(self):
         write(self.repo, "config.yaml", "version: 1\nmodels: { planner: sonnet, tester: sonnet, database: opus }\n")
@@ -103,7 +103,7 @@ class State(unittest.TestCase):
     def test_run_directory_ignores_itself_in_git(self):
         with tempfile.TemporaryDirectory() as repo:
             subprocess.run(["git", "init", "-q", repo], check=True)
-            where = os.path.join(repo, ".cc-flow", "runs", "x")
+            where = os.path.join(repo, ".atedgi-flow", "runs", "x")
             self.assertEqual(run("state.py", where, "set", "change=x", "skip=[]", "qa.cap=5").returncode, 0)
             self.assertEqual(run("state.py", where, "get", "qa.cap").stdout.strip(), "5")
             status = subprocess.run(
@@ -119,7 +119,7 @@ class Screenshots(unittest.TestCase):
             script = os.path.join(ROOT, "scripts", "publish-screenshots.sh")
             args = [script, "--pr", "7", "--dir", folder, "--dry-run"]
             first = subprocess.run(args, capture_output=True, text=True, check=True)
-            self.assertIn("branch: cc-flow-screenshots-pr7", first.stdout)
+            self.assertIn("branch: atedgi-flow-screenshots-pr7", first.stdout)
             named = subprocess.run([*args, "--branch", "qa/shots"], capture_output=True, text=True, check=True)
             self.assertIn("branch: qa/shots", named.stdout)
 

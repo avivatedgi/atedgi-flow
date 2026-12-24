@@ -2,6 +2,6 @@
 __pycache__/
 *.log
 .claude-plugin/types/
-.cc-flow/runs/
-.cc-flow/config.local.yaml
+.atedgi-flow/runs/
+.atedgi-flow/config.local.yaml
 .claude/settings.local.json

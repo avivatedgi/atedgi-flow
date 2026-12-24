@@ -2,7 +2,7 @@ export type Role = 'orchestrator' | 'planner' | 'implementer' | 'tester'
 
 /** This session's place in a run. Only a member draws, writes or guards anything. */
 export type Member = {
-  /** Absolute run directory (`.../.cc-flow/runs/<change>`); null while an orchestrator has not written STATE.json yet. */
+  /** Absolute run directory (`.../.atedgi-flow/runs/<change>`); null while an orchestrator has not written STATE.json yet. */
   run: string | null
   role: Role
   /** Another session already holds the orchestrator claim for this run: this one only views it. */
@@ -102,7 +102,7 @@ export type Tab = 'overview' | Role | 'timeline'
 
 declare module 'claude-code' {
   interface PluginState {
-    'cc-flow': {
+    'atedgi-flow': {
       member: Shaped<Member | null>
       board: Shaped<Board | null>
       tab: Shaped<Tab>

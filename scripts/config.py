@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Read a repository's cc-flow config, check it, and print it with defaults filled in.
+"""Read a repository's atedgi-flow config, check it, and print it with defaults filled in.
 
     config.py <worktree>                 check, then print the resolved config as JSON
     config.py <worktree> --out <file>    write it there instead (the run's config.json)
 
 Three layers, later ones win key by key (a list replaces the whole list):
     1. the defaults below
-    2. .cc-flow/config.yaml         committed, shared by everyone in the repository
-    3. .cc-flow/config.local.yaml   git-ignored, one person's own overrides
+    2. .atedgi-flow/config.yaml         committed, shared by everyone in the repository
+    3. .atedgi-flow/config.local.yaml   git-ignored, one person's own overrides
 
 Files missing from the worktree are looked up in the repository's main checkout,
 because a new worktree has no git-ignored files, and no config that is not on
@@ -31,8 +31,8 @@ import sys
 try:
     import yaml
 except ImportError:
-    if shutil.which("uv") and not os.environ.get("CC_FLOW_UV"):
-        os.environ["CC_FLOW_UV"] = "1"
+    if shutil.which("uv") and not os.environ.get("ATEDGI_FLOW_UV"):
+        os.environ["ATEDGI_FLOW_UV"] = "1"
         os.execvp("uv", ["uv", "run", "--no-project", "--with", "pyyaml>=6,<7", "python", *sys.argv])
     raise SystemExit("config.py needs PyYAML: `python3 -m pip install pyyaml`, or install uv")
 
@@ -127,7 +127,7 @@ def main_checkout(worktree: str) -> str | None:
 
 def find(name: str, places: list[str]) -> str | None:
     for place in places:
-        path = os.path.join(place, ".cc-flow", name)
+        path = os.path.join(place, ".atedgi-flow", name)
         if os.path.isfile(path):
             return path
     return None
@@ -143,7 +143,7 @@ def merge(base: dict, over: dict) -> dict:
 def check_placeholders(key: str, value: str, warnings: list[str]) -> None:
     for name in re.findall(r"(?<![$\w{])\{([a-z_]+)\}", value):
         if name not in PLACEHOLDERS:
-            warnings.append(f"{key}: {{{name}}} is not a cc-flow placeholder ({', '.join(sorted(PLACEHOLDERS))})")
+            warnings.append(f"{key}: {{{name}}} is not an atedgi-flow placeholder ({', '.join(sorted(PLACEHOLDERS))})")
 
 
 def check_model(key: str, value: object, problems: list[str]) -> None:
@@ -270,7 +270,7 @@ def main() -> int:
     places = [worktree] + ([main_dir] if main_dir and os.path.realpath(main_dir) != os.path.realpath(worktree) else [])
     shared = find("config.yaml", places)
     if shared is None:
-        print(f"no .cc-flow/config.yaml in {' or '.join(places)}: run /cc-flow:setup", file=sys.stderr)
+        print(f"no .atedgi-flow/config.yaml in {' or '.join(places)}: run /atedgi-flow:setup", file=sys.stderr)
         return 1
 
     problems: list[str] = []

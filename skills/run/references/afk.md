@@ -58,7 +58,7 @@ Push a notification (the `PushNotification` tool, where there is one) for every 
 - `(at the laptop)`: a login page, a password manager prompt, a sign-in;
 - `(needs thought)`: a design or scope question; the run continues around it.
 
-Example: `cc-flow: approve the cloud login, at the laptop (QA blocked)`.
+Example: `atedgi-flow: approve the cloud login, at the laptop (QA blocked)`.
 
 Never notify for progress. Two more, one each: the run stopped early, and a stalled session the watchdog could not restart.
 

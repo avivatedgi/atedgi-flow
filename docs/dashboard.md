@@ -10,16 +10,16 @@ A live view of a run, the same in every session of it. It comes with the plugin 
 
 | Command | Does |
 |---|---|
-| `/cc-flow` | Status as text, and opens the pane. No model turn |
-| `/cc-flow use <run dir> [role]` | Joins a run by hand |
-| `/cc-flow history` | Compares finished runs: rounds, pass rate, minutes, cost |
-| `/cc-flow off` | Leaves the run in this session |
+| `/atedgi-flow` | Status as text, and opens the pane. No model turn |
+| `/atedgi-flow use <run dir> [role]` | Joins a run by hand |
+| `/atedgi-flow history` | Compares finished runs: rounds, pass rate, minutes, cost |
+| `/atedgi-flow off` | Leaves the run in this session |
 
 ## Who is part of a run
 
-- A session whose first prompt has a line starting `You are the <role> in a cc-flow run`, followed by `Run directory: <path>` with a `STATE.json` in it.
-- The session that runs `/cc-flow:run`, from the moment it writes the run's `STATE.json`. One orchestrator per run: a second one only views it.
-- A session that types `/cc-flow use`.
+- A session whose first prompt has a line starting `You are the <role> in an atedgi-flow run`, followed by `Run directory: <path>` with a `STATE.json` in it.
+- The session that runs `/atedgi-flow:run`, from the moment it writes the run's `STATE.json`. One orchestrator per run: a second one only views it.
+- A session that types `/atedgi-flow use`.
 
 ## What it does for them
 
@@ -28,6 +28,6 @@ A live view of a run, the same in every session of it. It comes with the plugin 
 - **Route-first guard**, orchestrator only: before it edits files outside the run directory, runs git that changes history or branches, or merges a PR, you are asked. During AFK these are denied.
 - **Watchdog**, orchestrator only: a session that is gone, stalled, or waiting on you for 10 minutes wakes the orchestrator and notifies you once.
 
-The dashboard never approves anything. Every message it sends starts with `[cc-flow mod]`.
+The dashboard never approves anything. Every message it sends starts with `[atedgi-flow mod]`.
 
 A running session keeps the version it started with. After updating the plugin, restart the sessions; the dashboard says so when it notices.

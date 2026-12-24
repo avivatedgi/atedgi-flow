@@ -1,6 +1,6 @@
 # Configuration
 
-A repository adapts cc-flow through a `.cc-flow/` folder. `/cc-flow:setup` writes it with you.
+A repository adapts atedgi-flow through a `.atedgi-flow/` folder. `/atedgi-flow:setup` writes it with you.
 
 | File | In git | Holds |
 |---|---|---|
@@ -19,7 +19,7 @@ A new worktree has no git-ignored files, so files missing there are read from th
 
 **Key or note?** A key is for a value or a command the flow uses at a known moment. A note is for knowledge: how sign-in works, which guide to follow, what looks like a bug and isn't. A note wins over the plugin's own instructions, except on its ground rules: approval of the plan, never merging, never touching shared or production environments, and secrets staying out of the model.
 
-The config holds commands that sessions run on your machine. Treat a `.cc-flow/` folder from someone else's repository like its Makefile: read it first.
+The config holds commands that sessions run on your machine. Treat a `.atedgi-flow/` folder from someone else's repository like its Makefile: read it first.
 
 ## Placeholders
 
@@ -106,7 +106,7 @@ Every command is optional otherwise. What isn't set is skipped.
 | `qa.viewport` | `[1920, 1080]` | Browser size for cases and screenshots |
 | `qa.users[]` | none | Test users: `name`, `login`, `password_command` (prints the password; it goes to a file, never to the model), `notes` |
 | `qa.screenshots` | `local` | `none`, `local` (kept in the run), or `branch` (committed to a branch and shown in the PR) |
-| `qa.screenshots_branch` | `cc-flow-screenshots-pr<N>` | Another branch name, when branch rules need one |
+| `qa.screenshots_branch` | `atedgi-flow-screenshots-pr<N>` | Another branch name, when branch rules need one |
 
 ### AFK
 

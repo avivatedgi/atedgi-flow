@@ -1,4 +1,4 @@
-// Pure logic of the cc-flow mod: reading the run files, recognising members,
+// Pure logic of the atedgi-flow mod: reading the run files, recognising members,
 // deriving live state. No engine calls here, so all of it is unit-testable.
 
 import type { LiveRecord, LiveState, Role, Snapshot, Waiting } from '../types'
@@ -24,7 +24,7 @@ export const asNumber = (value: unknown): number => (typeof value === 'number' &
  * line. A quoted mention inside a line, or any later message, is not a join.
  */
 export const parseRolePrompt = (text: string): { role: Role; run: string } | null => {
-  const head = /^[ \t]*You are the (planner|implementer|tester) in a cc-flow run\b/m.exec(text)
+  const head = /^[ \t]*You are the (planner|implementer|tester) in an atedgi-flow run\b/m.exec(text)
   if (!head) return null
   const dir = /Run directory:\s*`?([^\s`]+)/.exec(text.slice(head.index))
   const run = dir?.[1]?.replace(/[.,;:]+$/, '').replace(/\/$/, '')
@@ -35,15 +35,15 @@ export const parseRolePrompt = (text: string): { role: Role; run: string } | nul
 
 /** The run directory a STATE.json path belongs to, if it is one. */
 export const runOfStatePath = (path: string): string | null => {
-  const match = /^(.*\/\.cc-flow\/runs\/[^/]+)\/STATE\.json$/.exec(path)
+  const match = /^(.*\/\.atedgi-flow\/runs\/[^/]+)\/STATE\.json$/.exec(path)
 
   return match?.[1] ?? null
 }
 
 export const isRole = (value: string): value is Role => value === 'orchestrator' || (ROLES as readonly string[]).includes(value)
 
-/** A path token in a shell command that names a run directory: `…/.cc-flow/runs/<name>`. */
-const RUN_TOKEN = /[^\s'"`;|&<>()=]*\.cc-flow\/runs\/[A-Za-z0-9._-]*[A-Za-z0-9_-]/g
+/** A path token in a shell command that names a run directory: `…/.atedgi-flow/runs/<name>`. */
+const RUN_TOKEN = /[^\s'"`;|&<>()=]*\.atedgi-flow\/runs\/[A-Za-z0-9._-]*[A-Za-z0-9_-]/g
 
 /**
  * Every run directory a shell command names, absolute or relative. A relative
@@ -131,14 +131,14 @@ export const membershipFromTranscript = (
       // The desktop app opens a started session's first prompt with a reminder block.
       const text = textOf(message.content).replace(/^\s*(<system-reminder>[\s\S]*?<\/system-reminder>\s*)+/, '')
       if (text.trim() !== '' && !text.startsWith('<')) firstPrompt = text
-      if (text.includes('<command-name>/cc-flow:run</command-name>')) isOrchestrator = true
+      if (text.includes('<command-name>/atedgi-flow:run</command-name>')) isOrchestrator = true
     }
     if (row.type === 'assistant' && Array.isArray(message.content)) {
       for (const block of message.content) {
         const one = asObject(block)
         if (one.type !== 'tool_use') continue
         const input = asObject(one.input)
-        if (one.name === 'Skill' && input.skill === 'cc-flow:run') isOrchestrator = true
+        if (one.name === 'Skill' && input.skill === 'atedgi-flow:run') isOrchestrator = true
         const path = asString(input.file_path)
         if ((one.name === 'Write' || one.name === 'Edit') && path) run = runOfStatePath(path) ?? run
         const command = asString(input.command)

@@ -127,7 +127,7 @@ export const drawBand = (els: Els, board: Board, columns: number, now: number, a
   return (
     <els.Box flexDirection="row" gap={1} alignItems="center">
       <els.Text color={color} weight="bold">
-        {dot} cc-flow {s?.change ?? board.run.split('/').pop()}
+        {dot} atedgi-flow {s?.change ?? board.run.split('/').pop()}
       </els.Text>
       {s && isMid ? Stepper(els, s, !isWide) : null}
       {isWide ? chips : null}

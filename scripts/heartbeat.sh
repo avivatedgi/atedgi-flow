@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Write a session's heartbeat into <run>/sessions/<role>.json for runs without the
-# cc-flow mod. Keeps every other field the role owns (head_sha, review, qa, ...)
+# atedgi-flow mod. Keeps every other field the role owns (head_sha, review, qa, ...)
 # and replaces the file atomically, so a reader never sees half a file.
 #
 # Usage: heartbeat.sh <run dir> <planner|implementer|tester> <busy|idle> [doing]

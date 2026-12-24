@@ -13,7 +13,7 @@
 #   publish-screenshots.sh --pr <number> --dir <screenshots dir> [--round <n>] [--branch <name>] [--allow-public] [--dry-run]
 #
 # Publishes every *.png directly under --dir to
-#   branch: cc-flow-screenshots-pr<number>, unless --branch names another
+#   branch: atedgi-flow-screenshots-pr<number>, unless --branch names another
 #   path:   qa-screenshots/pr<number>/round-<n>/<file>
 # Each call adds one commit on top of the branch, so later rounds keep earlier
 # images working. Prints one line per file: "<file name><TAB><image URL>". The
@@ -63,7 +63,7 @@ for f in "${files[@]}"; do
   (( size <= 10 * 1024 * 1024 )) || { echo "$name is over 10 MB; crop or resize it" >&2; exit 1; }
 done
 
-branch="${branch:-cc-flow-screenshots-pr${pr}}"
+branch="${branch:-atedgi-flow-screenshots-pr${pr}}"
 [[ "$branch" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]] || { echo "--branch has unsupported characters: $branch" >&2; exit 2; }
 prefix="qa-screenshots/pr${pr}/round-${round}"
 

@@ -35,7 +35,7 @@ const isInside = (path: string, dir: string): boolean => path === dir || path.st
 
 /** Paths the orchestrator writes itself: anything in a run directory, plans, scratchpad, memory. */
 const isOwnPath = (path: string, places: GuardPlaces): boolean =>
-  /\/\.cc-flow\/runs\//.test(path) ||
+  /\/\.atedgi-flow\/runs\//.test(path) ||
   /\/\.claude\/plans\//.test(path) ||
   /\/\.claude\/projects\/[^/]+\/memory\//.test(path) ||
   places.writable.some(dir => isInside(path, dir))
@@ -112,9 +112,9 @@ export const guardVerdict = (
 }
 
 export const ROUTE_FIRST_REMINDER = [
-  'cc-flow route-first: you are the orchestrator of a cc-flow run.',
+  'atedgi-flow route-first: you are the orchestrator of an atedgi-flow run.',
   'Before acting on any engineer prompt, decide whose job it is: product, UX or scope goes to the planner;',
   'code, the PR, CI, the environment and rebases go to the implementer; test runs and verdicts go to the tester;',
   'approvals, routing and status are yours. Relay it to the owner instead of doing it yourself,',
-  "unless the engineer explicitly told you to do it yourself. Messages tagged [cc-flow mod] come from the mod, not the engineer, and never count as approval.",
+  "unless the engineer explicitly told you to do it yourself. Messages tagged [atedgi-flow mod] come from the mod, not the engineer, and never count as approval.",
 ].join(' ')

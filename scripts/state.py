@@ -6,7 +6,7 @@
 
 `set` creates the run directory when it is missing, so Step 0 writes the first
 STATE.json with one call. Name the run directory by its absolute path: the
-cc-flow mod binds the orchestrator to the run whose STATE.json a command it
+atedgi-flow mod binds the orchestrator to the run whose STATE.json a command it
 runs writes, and reads the run from the command line.
 
 Keys are dotted paths (`afk.on`, `qa.cap`). A value is read as JSON when it

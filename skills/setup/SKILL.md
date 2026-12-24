@@ -1,17 +1,17 @@
 ---
 name: setup
 description: >-
-  Set up cc-flow in a repository, or change its setup: inspects the repository,
-  asks what it can't find out, and writes the .cc-flow/ folder (config.yaml and
+  Set up atedgi-flow in a repository, or change its setup: inspects the repository,
+  asks what it can't find out, and writes the .atedgi-flow/ folder (config.yaml and
   role notes). Use only when the user asks to set up, configure or adjust
-  cc-flow, or when a cc-flow run found no config.
+  atedgi-flow, or when an atedgi-flow run found no config.
 ---
 
-# Set up cc-flow
+# Set up atedgi-flow
 
-Write the repository's `.cc-flow/` folder, so runs know how to check, deploy and test it. The plugin is at `${CLAUDE_PLUGIN_ROOT}` (`<plugin>` below). Read `<plugin>/docs/configuration.md` first: it lists every key and says what belongs in a role note instead.
+Write the repository's `.atedgi-flow/` folder, so runs know how to check, deploy and test it. The plugin is at `${CLAUDE_PLUGIN_ROOT}` (`<plugin>` below). Read `<plugin>/docs/configuration.md` first: it lists every key and says what belongs in a role note instead.
 
-An existing `.cc-flow/` is edited, never replaced: change what the user asked for, keep the rest.
+An existing `.atedgi-flow/` is edited, never replaced: change what the user asked for, keep the rest.
 
 ## 1. Inspect
 
@@ -42,7 +42,7 @@ If OpenSpec is missing, say what it is for and give the commands to install and 
 Start from `<plugin>/templates/config.yaml`. Keep only keys that differ from the defaults, each with a short comment when the reason isn't obvious. Then:
 
 - **Role notes**, only for what has no key: start from the headings in `docs/configuration.md`. Short, factual, no copy of guides that already exist (name their path).
-- **`.cc-flow/.gitignore`** with `config.local.yaml` and `runs/`.
+- **`.atedgi-flow/.gitignore`** with `config.local.yaml` and `runs/`.
 - Personal choices (own models, own grants) go in `config.local.yaml`, not in the shared file.
 
 Never write a password, token, personal account, customer name or machine-specific path into a committed file. `password_command` holds the command that prints the password, not the password.

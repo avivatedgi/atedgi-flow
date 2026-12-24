@@ -38,7 +38,7 @@ PRICES = {
 PARTS = ("input", "output", "cache read", "cache write")
 
 
-ROLE = re.compile(r"^[ \t]*You are the (planner|implementer|tester) in a cc-flow run", re.M)
+ROLE = re.compile(r"^[ \t]*You are the (planner|implementer|tester) in an atedgi-flow run", re.M)
 
 
 def text_of(content) -> str:
@@ -59,7 +59,7 @@ def role_of(path: str, run: str) -> str | None:
     state = f"{run}/STATE.json"
     with open(path, encoding="utf-8", errors="replace") as handle:
         for line in handle:
-            if first is not None and "cc-flow:run" not in line and state not in line:
+            if first is not None and "atedgi-flow:run" not in line and state not in line:
                 continue
             try:
                 row = json.loads(line)
@@ -75,14 +75,14 @@ def role_of(path: str, run: str) -> str | None:
                     found = ROLE.search(first)
                     if found:
                         return found.group(1)
-                if "<command-name>/cc-flow:run</command-name>" in text:
+                if "<command-name>/atedgi-flow:run</command-name>" in text:
                     ran_skill = True
             if row.get("type") == "assistant" and isinstance(message.get("content"), list):
                 for block in message["content"]:
                     if not isinstance(block, dict) or block.get("type") != "tool_use":
                         continue
                     tool_input = block.get("input") or {}
-                    if block.get("name") == "Skill" and tool_input.get("skill") == "cc-flow:run":
+                    if block.get("name") == "Skill" and tool_input.get("skill") == "atedgi-flow:run":
                         ran_skill = True
                     if block.get("name") in ("Write", "Edit") and tool_input.get("file_path") == state:
                         wrote_state = True

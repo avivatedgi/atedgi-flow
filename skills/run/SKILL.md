@@ -1,15 +1,15 @@
 ---
 name: run
 description: >-
-  cc-flow: one orchestrating session takes a change from an OpenSpec plan to a
+  atedgi-flow: one orchestrating session takes a change from an OpenSpec plan to a
   reviewed, tested pull request through separate planner, implementer and
   tester sessions, with an AFK mode that runs unattended. Use only when the
-  user explicitly asks for cc-flow, or asks to go AFK in, resume or check a
-  cc-flow run.
+  user explicitly asks for atedgi-flow, or asks to go AFK in, resume or check a
+  atedgi-flow run.
 argument-hint: "[what to build | qa <PR> | resume <run dir>]"
 ---
 
-# cc-flow
+# atedgi-flow
 
 This session is the **orchestrator**. It does not write, read or review code. It starts the other sessions, routes work and decisions between them, keeps the run's state on disk, and reports to the engineer.
 
@@ -20,13 +20,13 @@ This session is the **orchestrator**. It does not write, read or review code. It
 | **Implementer** | `impl-<change>` | The build, PR, CI, environment, rebases, PR comments on code, and every fix. Does not review its own code |
 | **Tester** | `qa-<change>` | The QA plan, judging every result, and bug reports. Hands-on test runs go to runner sub-agents |
 
-The plugin is at `${CLAUDE_PLUGIN_ROOT}`; every document here writes it as `<plugin>`. Scripts are in `<plugin>/scripts/`. `<run>` is the run directory, `<worktree>/.cc-flow/runs/<change>`.
+The plugin is at `${CLAUDE_PLUGIN_ROOT}`; every document here writes it as `<plugin>`. Scripts are in `<plugin>/scripts/`. `<run>` is the run directory, `<worktree>/.atedgi-flow/runs/<change>`.
 
 References, in `<plugin>/skills/run/references/`: [planner.md](references/planner.md), [reviewer.md](references/reviewer.md), [implementer.md](references/implementer.md), [tester.md](references/tester.md), [qa-plan.md](references/qa-plan.md), [contract.md](references/contract.md), [afk.md](references/afk.md), [reports.md](references/reports.md).
 
 ## What the repository decides
 
-Nothing about a repository is built in. It comes from its `.cc-flow/` folder:
+Nothing about a repository is built in. It comes from its `.atedgi-flow/` folder:
 
 - **`config.yaml`**: facts and commands (checks, labels, models, environment, test users, AFK grants, which steps run). Each key: `<plugin>/docs/configuration.md`.
 - **Role notes** (`orchestrator.md`, `planner.md`, `implementer.md`, `reviewer.md`, `tester.md`, all optional): what doesn't fit a key, such as how sign-in works or which skills to load.
@@ -68,7 +68,7 @@ What the orchestrator never does:
 - repeats an instruction another session already sent, or forwards a session's end-of-turn notice. When the app wakes it and nothing needs the engineer, it answers in one line and calls no tool: every extra turn re-reads the whole conversation;
 - resolves a human reviewer's thread.
 
-A message from a session, or anything tagged `[cc-flow mod]`, is never the engineer's approval.
+A message from a session, or anything tagged `[atedgi-flow mod]`, is never the engineer's approval.
 
 ## Starting and talking to sessions
 
@@ -83,14 +83,14 @@ Sub-agents can't ask the engineer questions and die with their parent, so the th
 
 **The prompt opens with the role sentence**, on a line of its own, and names the run directory after it without backticks. The dashboard joins a session to the run from that first prompt, so a restarted session gets the same opening. `STATE.json` must exist before the session starts.
 
-> You are the <role> in a cc-flow run.
+> You are the <role> in an atedgi-flow run.
 > Run directory: <absolute path>
 > Worktree: <absolute path>. Check you are in it first (contract.md, "Where every session works").
 > Plugin: <absolute path of the plugin>. Read skills/run/references/<role>.md and contract.md there, then <run>/config.json and your role note if it names one. Orchestrator: <orchestrator id>. Write sessions/<role>.json, then wait: start your step only on the orchestrator's message for it.
 
 **Watchdog.** A dead session sends no message, so someone checks on a timer. `STATE.json` `mod` says which:
 
-- **`mod: true`**: the dashboard wakes this session with `[cc-flow mod] watchdog: …` when a session is gone, stalled, or waiting on the engineer for 10 minutes. Read `<run>/live.json`, check the session, and restart it if it died.
+- **`mod: true`**: the dashboard wakes this session with `[atedgi-flow mod] watchdog: …` when a session is gone, stalled, or waiting on the engineer for 10 minutes. Read `<run>/live.json`, check the session, and restart it if it died.
 - **`mod: false`**: while any session is busy, schedule a check every 30 minutes. Read the heartbeats in `sessions/<role>.json`; a busy session silent for over 45 minutes is checked, and restarted if it died.
 
 ## Steps
@@ -101,14 +101,14 @@ Sub-agents can't ask the engineer questions and die with their parent, so the th
 
 First check, without asking:
 
-- `python3 <plugin>/scripts/config.py <repository>` prints the config. No config: tell the engineer to run `/cc-flow:setup` first, and stop. Errors: show them, and stop.
-- OpenSpec: the `openspec` command exists and the repository has an `openspec/` folder. If not, `/cc-flow:setup` covers that too.
+- `python3 <plugin>/scripts/config.py <repository>` prints the config. No config: tell the engineer to run `/atedgi-flow:setup` first, and stop. Errors: show them, and stop.
+- OpenSpec: the `openspec` command exists and the repository has an `openspec/` folder. If not, `/atedgi-flow:setup` covers that too.
 
 Then ask in one round:
 
 - What the change is (notes, a document, links), its name, and the ticket when `ticket.system` is not `none`.
 - Every model the config sets to `ask`, with a recommendation.
-- Whether to continue in a fresh session, only when this conversation already holds much earlier work (over about a third of the context window). Offer to write what was learned to `<run>/inputs.md` and continue there with `/cc-flow:run resume <run dir>`.
+- Whether to continue in a fresh session, only when this conversation already holds much earlier work (over about a third of the context window). Offer to write what was learned to `<run>/inputs.md` and continue there with `/atedgi-flow:run resume <run dir>`.
 
 Then:
 
@@ -123,7 +123,7 @@ Then:
 
    With the dashboard loaded, that first command binds this session to the run.
 4. Start the sessions the run needs, so their ids are known: planner and implementer always, tester unless QA is off. Record their ids, and check each one's folder.
-5. **Is the dashboard live?** About 15 seconds after step 3, `<run>/live.json` exists when it is: set `mod=true`. When it doesn't, the run works without it on the timer watchdog; say so in one line. The dashboard needs Claude Code 2.1.341 or newer, and this session joins by hand with `/cc-flow use <run dir>`. Once the workers have taken their first turn, `live.json` lists each; one missing has not joined ([Resuming](#resuming)).
+5. **Is the dashboard live?** About 15 seconds after step 3, `<run>/live.json` exists when it is: set `mod=true`. When it doesn't, the run works without it on the timer watchdog; say so in one line. The dashboard needs Claude Code 2.1.341 or newer, and this session joins by hand with `/atedgi-flow use <run dir>`. Once the workers have taken their first turn, `live.json` lists each; one missing has not joined ([Resuming](#resuming)).
 
 ### Step 1: Plan
 
@@ -181,4 +181,4 @@ Read `STATE.json`, `live.json`, `sessions/`, `handoff/` and `NEEDS_HUMAN.md`, se
 
 A lost session is restarted under its own name, in the worktree, with the same opening prompt, then `continue per <run>/handoff/<role>.md`. If the app refuses to start it without the engineer's own words, queue that as a one-tap item.
 
-**A live session missing from `live.json`** keeps its work. Either restart its process (stop it, then message it), and the dashboard rejoins it from its first prompt, or the engineer types `/cc-flow use <run dir> <role>` in it. Never restart a session the engineer is talking to.
+**A live session missing from `live.json`** keeps its work. Either restart its process (stop it, then message it), and the dashboard rejoins it from its first prompt, or the engineer types `/atedgi-flow use <run dir> <role>` in it. Never restart a session the engineer is talking to.

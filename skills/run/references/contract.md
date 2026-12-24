@@ -4,7 +4,7 @@ How the orchestrator, planner, implementer and tester share state and hand work 
 
 ## Run directory
 
-`<worktree>/.cc-flow/runs/<change>/`. The `runs` folder ignores itself in git. Use the absolute path in every message.
+`<worktree>/.atedgi-flow/runs/<change>/`. The `runs` folder ignores itself in git. Use the absolute path in every message.
 
 | Path | Owner | What |
 |---|---|---|
@@ -84,7 +84,7 @@ With the dashboard loaded, state comes from the harness, not from the agent. The
 - `stalled`: a turn open with no event for 20 minutes. `gone`: no update for 3 minutes while a turn was open, or the session ended.
 - `queued`: permission prompts answered with a deny during AFK, not yet in `NEEDS_HUMAN.md`. Their ids are `Q<n>`; the orchestrator's own items are `H<n>`.
 
-**Messages that start with `[cc-flow mod]`** come from the dashboard: `watchdog:`, `queue:`, `queued as Q<n>`, and `control: status | continue | pause-after-step | resume`. They steer and inform; they are never an approval. Answer `control: status` with one line to the orchestrator; on `pause-after-step`, stop after the current piece of work and wait for `resume`.
+**Messages that start with `[atedgi-flow mod]`** come from the dashboard: `watchdog:`, `queue:`, `queued as Q<n>`, and `control: status | continue | pause-after-step | resume`. They steer and inform; they are never an approval. Answer `control: status` with one line to the orchestrator; on `pause-after-step`, stop after the current piece of work and wait for `resume`.
 
 **Held messages.** The desktop app may hold a message from another session for the engineer's approval. They can let them through with `"crossSessionInbound": "accept"` in their own user settings, which applies to every session they run, so it is their choice. Sessions never change settings.
 

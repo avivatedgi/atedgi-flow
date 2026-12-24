@@ -1,5 +1,5 @@
-# How cc-flow works in this repository. Every key, its default and its meaning:
-# docs/configuration.md in the cc-flow plugin. Keep only what differs from the
+# How atedgi-flow works in this repository. Every key, its default and its meaning:
+# docs/configuration.md in the atedgi-flow plugin. Keep only what differs from the
 # defaults. Personal overrides go in config.local.yaml (git-ignored).
 version: 1
 

@@ -32,77 +32,77 @@ const live = (over: Partial<LiveRecord>): LiveRecord => ({
 })
 
 test('the role sentence must open a line of the first prompt and name an absolute run directory', () => {
-  expect(parseRolePrompt('You are the planner in a cc-flow run.\nRun directory: `/w/.cc-flow/runs/x/`.')).toEqual({
+  expect(parseRolePrompt('You are the planner in an atedgi-flow run.\nRun directory: `/w/.atedgi-flow/runs/x/`.')).toEqual({
     role: 'planner',
-    run: '/w/.cc-flow/runs/x',
+    run: '/w/.atedgi-flow/runs/x',
   })
-  expect(parseRolePrompt('You are the implementer in a cc-flow run. Run directory: /w/.cc-flow/runs/a.b/c')?.run).toBe('/w/.cc-flow/runs/a.b/c')
-  expect(parseRolePrompt('Note: "You are the tester in a cc-flow run" Run directory: /w')).toBe(null)
-  expect(parseRolePrompt('You are the tester in a cc-flow run. Run directory: .cc-flow/runs/x')).toBe(null)
+  expect(parseRolePrompt('You are the implementer in an atedgi-flow run. Run directory: /w/.atedgi-flow/runs/a.b/c')?.run).toBe('/w/.atedgi-flow/runs/a.b/c')
+  expect(parseRolePrompt('Note: "You are the tester in an atedgi-flow run" Run directory: /w')).toBe(null)
+  expect(parseRolePrompt('You are the tester in an atedgi-flow run. Run directory: .atedgi-flow/runs/x')).toBe(null)
   // The desktop app's start_session puts its own lines before the task.
   const started = [
     'Background (from the session that started this one):',
     'The engineer approved the plan.',
     '',
     'Task:',
-    'You are the tester in a cc-flow run. Read references/tester.md.',
-    'Run directory: /w/.cc-flow/runs/x',
+    'You are the tester in an atedgi-flow run. Read references/tester.md.',
+    'Run directory: /w/.atedgi-flow/runs/x',
     '',
     'Shared notes folder: /tmp/notes',
   ].join('\n')
-  expect(parseRolePrompt(started)).toEqual({ role: 'tester', run: '/w/.cc-flow/runs/x' })
+  expect(parseRolePrompt(started)).toEqual({ role: 'tester', run: '/w/.atedgi-flow/runs/x' })
   // A run directory named only before the sentence belongs to something else.
-  expect(parseRolePrompt('Run directory: /other\nYou are the planner in a cc-flow run.')).toBe(null)
+  expect(parseRolePrompt('Run directory: /other\nYou are the planner in an atedgi-flow run.')).toBe(null)
 })
 
 test('an orchestrator transcript yields its role and the run it wrote', () => {
   const head = [
-    JSON.stringify({ type: 'user', message: { content: '<command-name>/cc-flow:run</command-name>' } }),
+    JSON.stringify({ type: 'user', message: { content: '<command-name>/atedgi-flow:run</command-name>' } }),
     JSON.stringify({
       type: 'assistant',
-      message: { content: [{ type: 'tool_use', name: 'Write', input: { file_path: '/w/.cc-flow/runs/x/STATE.json' } }] },
+      message: { content: [{ type: 'tool_use', name: 'Write', input: { file_path: '/w/.atedgi-flow/runs/x/STATE.json' } }] },
     }),
   ].join('\n')
-  expect(membershipFromTranscript(head)).toEqual({ role: 'orchestrator', run: '/w/.cc-flow/runs/x' })
+  expect(membershipFromTranscript(head)).toEqual({ role: 'orchestrator', run: '/w/.atedgi-flow/runs/x' })
   const started = JSON.stringify({
     type: 'user',
     message: {
       content:
-        '<system-reminder>\nLinked sessions now: plan-x (idle)\n</system-reminder>\n\nBackground (from the session that started this one):\nnotes\n\nTask:\nYou are the tester in a cc-flow run.\nRun directory: /w/.cc-flow/runs/x',
+        '<system-reminder>\nLinked sessions now: plan-x (idle)\n</system-reminder>\n\nBackground (from the session that started this one):\nnotes\n\nTask:\nYou are the tester in an atedgi-flow run.\nRun directory: /w/.atedgi-flow/runs/x',
     },
   })
-  expect(membershipFromTranscript(started)).toEqual({ role: 'tester', run: '/w/.cc-flow/runs/x' })
-  expect(runOfStatePath('/w/.cc-flow/runs/x/sessions/tester.json')).toBe(null)
+  expect(membershipFromTranscript(started)).toEqual({ role: 'tester', run: '/w/.atedgi-flow/runs/x' })
+  expect(runOfStatePath('/w/.atedgi-flow/runs/x/sessions/tester.json')).toBe(null)
   // An orchestrator that wrote STATE.json from Bash, in another worktree than the run's.
   const fromBash = [
-    JSON.stringify({ type: 'user', message: { content: '<command-name>/cc-flow:run</command-name>' } }),
+    JSON.stringify({ type: 'user', message: { content: '<command-name>/atedgi-flow:run</command-name>' } }),
     JSON.stringify({
       type: 'assistant',
       cwd: '/o',
-      message: { content: [{ type: 'tool_use', name: 'Bash', input: { command: 'cat /w/.cc-flow/runs/old/STATE.json' } }] },
+      message: { content: [{ type: 'tool_use', name: 'Bash', input: { command: 'cat /w/.atedgi-flow/runs/old/STATE.json' } }] },
     }),
     JSON.stringify({
       type: 'assistant',
       cwd: '/o',
-      message: { content: [{ type: 'tool_use', name: 'Bash', input: { command: 'cd /w && scripts/state.py .cc-flow/runs/x set step=setup' } }] },
+      message: { content: [{ type: 'tool_use', name: 'Bash', input: { command: 'cd /w && scripts/state.py .atedgi-flow/runs/x set step=setup' } }] },
     }),
   ].join('\n')
-  expect(membershipFromTranscript(fromBash)).toEqual({ role: 'orchestrator', run: '/w/.cc-flow/runs/x' })
+  expect(membershipFromTranscript(fromBash)).toEqual({ role: 'orchestrator', run: '/w/.atedgi-flow/runs/x' })
 })
 
 test('the run directories a shell command names, and the ones whose STATE.json it writes', () => {
-  expect(runsNamedIn('cat /w/.cc-flow/runs/x/STATE.json && ls /v/.cc-flow/runs/y/', '/c')).toEqual(['/w/.cc-flow/runs/x', '/v/.cc-flow/runs/y'])
-  expect(runsNamedIn('cd /w && python3 scripts/state.py .cc-flow/runs/x set a=1', '/c')).toEqual(['/w/.cc-flow/runs/x'])
-  expect(runsNamedIn('python3 scripts/state.py ./.cc-flow/runs/x get', '/c')).toEqual(['/c/.cc-flow/runs/x'])
-  expect(runsNamedIn('echo "Run directory: /w/.cc-flow/runs/x."', null)).toEqual(['/w/.cc-flow/runs/x'])
+  expect(runsNamedIn('cat /w/.atedgi-flow/runs/x/STATE.json && ls /v/.atedgi-flow/runs/y/', '/c')).toEqual(['/w/.atedgi-flow/runs/x', '/v/.atedgi-flow/runs/y'])
+  expect(runsNamedIn('cd /w && python3 scripts/state.py .atedgi-flow/runs/x set a=1', '/c')).toEqual(['/w/.atedgi-flow/runs/x'])
+  expect(runsNamedIn('python3 scripts/state.py ./.atedgi-flow/runs/x get', '/c')).toEqual(['/c/.atedgi-flow/runs/x'])
+  expect(runsNamedIn('echo "Run directory: /w/.atedgi-flow/runs/x."', null)).toEqual(['/w/.atedgi-flow/runs/x'])
 
-  expect(stateWritesIn('python3 /plugin/scripts/state.py /w/.cc-flow/runs/x set step=plan', null)).toEqual(['/w/.cc-flow/runs/x'])
-  expect(stateWritesIn("cd '/w' && scripts/state.py .cc-flow/runs/x/ set mod=true", '/c')).toEqual(['/w/.cc-flow/runs/x'])
-  expect(stateWritesIn('cat > /w/.cc-flow/runs/x/STATE.json <<EOF', null)).toEqual(['/w/.cc-flow/runs/x'])
-  expect(stateWritesIn('mv /w/.cc-flow/runs/x/STATE.json.tmp /w/.cc-flow/runs/x/STATE.json', null)).toEqual(['/w/.cc-flow/runs/x'])
-  expect(stateWritesIn('cat /w/.cc-flow/runs/x/STATE.json', null)).toEqual([])
-  expect(stateWritesIn('scripts/state.py /w/.cc-flow/runs/x get step', null)).toEqual([])
-  expect(stateWritesIn('python3 scripts/state.py .cc-flow/runs/x set a=1', null)).toEqual([])
+  expect(stateWritesIn('python3 /plugin/scripts/state.py /w/.atedgi-flow/runs/x set step=plan', null)).toEqual(['/w/.atedgi-flow/runs/x'])
+  expect(stateWritesIn("cd '/w' && scripts/state.py .atedgi-flow/runs/x/ set mod=true", '/c')).toEqual(['/w/.atedgi-flow/runs/x'])
+  expect(stateWritesIn('cat > /w/.atedgi-flow/runs/x/STATE.json <<EOF', null)).toEqual(['/w/.atedgi-flow/runs/x'])
+  expect(stateWritesIn('mv /w/.atedgi-flow/runs/x/STATE.json.tmp /w/.atedgi-flow/runs/x/STATE.json', null)).toEqual(['/w/.atedgi-flow/runs/x'])
+  expect(stateWritesIn('cat /w/.atedgi-flow/runs/x/STATE.json', null)).toEqual([])
+  expect(stateWritesIn('scripts/state.py /w/.atedgi-flow/runs/x get step', null)).toEqual([])
+  expect(stateWritesIn('python3 scripts/state.py .atedgi-flow/runs/x set a=1', null)).toEqual([])
 })
 
 test('live state: working, thinking, waiting, idle, stalled, gone', () => {
@@ -132,7 +132,7 @@ test('git and gh calls that change history or branches are the implementer’s',
 
 test('the orchestrator writes its run, plans, memory and scratchpad itself', () => {
   const places = { writable: ['/scratch'] }
-  expect(guardVerdict('Write', { file_path: '/w/.cc-flow/runs/x/NEEDS_HUMAN.md' }, places)).toBe(null)
+  expect(guardVerdict('Write', { file_path: '/w/.atedgi-flow/runs/x/NEEDS_HUMAN.md' }, places)).toBe(null)
   expect(guardVerdict('Write', { file_path: '/Users/a/.claude/plans/p.md' }, places)).toBe(null)
   expect(guardVerdict('Edit', { file_path: '/Users/a/.claude/projects/p/memory/m.md' }, places)).toBe(null)
   expect(guardVerdict('Write', { file_path: '/scratch/n.md' }, places)).toBe(null)

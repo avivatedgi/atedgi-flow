@@ -21,20 +21,20 @@ import {
 import { drawBand, drawPane } from './ui'
 import type { Actions } from './ui'
 
-// cc-flow: the live dashboard of a cc-flow run (docs/dashboard.md).
+// atedgi-flow: the live dashboard of an atedgi-flow run (docs/dashboard.md).
 //
 // Only members draw, write, guard or notify anything; every hook of a session
 // that is not a member passes straight through, also when it throws. A session
 // becomes a member when its first prompt is the skill's worker sentence, when
 // it invokes the skill (the orchestrator, bound to the run whose STATE.json it
-// writes by any tool), or on `/cc-flow use <run dir> [role]`.
+// writes by any tool), or on `/atedgi-flow use <run dir> [role]`.
 // Members keep their live state in the shared store (`live:<sessionId>`), read
 // each other's every few seconds, and so draw the same band and pane. The
 // orchestrator's mod also mirrors it to `<run>/live.json` for the agents.
 
 type $ = EngineInterface
 
-const PANE = 'cc-flow'
+const PANE = 'atedgi-flow'
 const FLUSH_MS = 5_000
 const HEARTBEAT_MS = 15_000
 const POLL_MS = 10_000
@@ -44,25 +44,25 @@ const ORCHESTRATOR_GONE_MS = 10 * 60_000
 const PRUNE_MS = 30 * 24 * 60 * 60_000
 const LIVE_MAX_AGE_MS = 7 * 24 * 60 * 60_000
 const TRANSCRIPT_HEAD = 1024 * 1024
-const TAG = '[cc-flow mod]'
+const TAG = '[atedgi-flow mod]'
 
-const member = atom({ plugin: 'cc-flow', key: 'member' } as const, null, { shape: 'member-1' })
-const board = atom({ plugin: 'cc-flow', key: 'board' } as const, null, { shape: 'board-1' })
-const tab = atom({ plugin: 'cc-flow', key: 'tab' } as const, 'overview', { shape: 'tab-1' })
-const fillFallback = atom({ plugin: 'cc-flow', key: 'fillFallback' } as const, null, { shape: 'fill-1' })
-const woken = atom({ plugin: 'cc-flow', key: 'woken' } as const, {}, { shape: 'woken-2' })
+const member = atom({ plugin: 'atedgi-flow', key: 'member' } as const, null, { shape: 'member-1' })
+const board = atom({ plugin: 'atedgi-flow', key: 'board' } as const, null, { shape: 'board-1' })
+const tab = atom({ plugin: 'atedgi-flow', key: 'tab' } as const, 'overview', { shape: 'tab-1' })
+const fillFallback = atom({ plugin: 'atedgi-flow', key: 'fillFallback' } as const, null, { shape: 'fill-1' })
+const woken = atom({ plugin: 'atedgi-flow', key: 'woken' } as const, {}, { shape: 'woken-2' })
 
 const HELP = [
-  '/cc-flow [status]   show the run status and open the dashboard',
-  '/cc-flow use <dir> [role]  join the run in <dir>: as <role> (planner, implementer, tester, orchestrator),',
-  '                    else as the role this session was started with, else as its orchestrator',
-  '/cc-flow history    compare finished runs',
-  '/cc-flow off        leave the run in this session',
+  '/atedgi-flow [status]   show the run status and open the dashboard',
+  '/atedgi-flow use <dir> [role]  join the run in <dir>: as <role> (planner, implementer, tester, orchestrator),',
+  '                        else as the role this session was started with, else as its orchestrator',
+  '/atedgi-flow history    compare finished runs',
+  '/atedgi-flow off        leave the run in this session',
 ].join('\n')
 
 const NO_RUN =
-  'This session is not part of a cc-flow run, and no run was found under this folder\'s .cc-flow/runs/. ' +
-  'Sessions the skill starts join on their own; an orchestrator joins when it runs the skill, or with /cc-flow use <run dir> [role].'
+  'This session is not part of an atedgi-flow run, and no run was found under this folder\'s .atedgi-flow/runs/. ' +
+  'Sessions the skill starts join on their own; an orchestrator joins when it runs the skill, or with /atedgi-flow use <run dir> [role].'
 
 // ---------- this session's own state (module memory, rebuilt on reload) ----------
 
@@ -161,15 +161,15 @@ const diskVersion = async ($: $): Promise<string | null> => {
 const checkVersion = async ($: $): Promise<string | null> => {
   const onDisk = await diskVersion($)
   if (loadedVersion === null || onDisk === null || onDisk === loadedVersion) return null
-  const text = `cc-flow mod ${onDisk} is on disk but this session runs ${loadedVersion}: restart the session to load it`
-  $.ui.toast(text, { key: 'cc-flow-stale', place: 'bar' })
+  const text = `atedgi-flow mod ${onDisk} is on disk but this session runs ${loadedVersion}: restart the session to load it`
+  $.ui.toast(text, { key: 'atedgi-flow-stale', place: 'bar' })
 
   return text
 }
 
-/** Run folders under this session's folder, newest first: `<cwd>/.cc-flow/runs/<name>/STATE.json`. */
+/** Run folders under this session's folder, newest first: `<cwd>/.atedgi-flow/runs/<name>/STATE.json`. */
 const runsUnderCwd = async ($: $): Promise<string[]> => {
-  const root = `${await $.session.cwd()}/.cc-flow/runs`
+  const root = `${await $.session.cwd()}/.atedgi-flow/runs`
   const entries = (await quietly(() => $.fs.list(root))) ?? []
   const found: { dir: string; at: number }[] = []
   for (const entry of entries) {
@@ -184,11 +184,11 @@ const runsUnderCwd = async ($: $): Promise<string[]> => {
 
 const openPane = async ($: $): Promise<void> => {
   if ((await quietly(() => $.store.get(`closed:${self}`))) === true) return
-  const opened = await quietly(() => $.ui.open({ id: PANE, title: 'cc-flow' }))
+  const opened = await quietly(() => $.ui.open({ id: PANE, title: 'atedgi-flow' }))
   // Unasked, a narrow terminal keeps the pane undrawn: say how to open it. A
   // session with no surface yet is seated when one attaches; nothing to say.
   if (opened && !opened.isPlaced && /column/i.test(opened.reason)) {
-    $.ui.toast('cc-flow dashboard ready: /cc-flow to open it', { key: 'cc-flow-open', place: 'bar' })
+    $.ui.toast('atedgi-flow dashboard ready: /atedgi-flow to open it', { key: 'atedgi-flow-open', place: 'bar' })
   }
 }
 
@@ -523,7 +523,7 @@ const handQueue = async ($: $, all: readonly QueueItem[], now: number): Promise<
 }
 
 const alert = async ($: $, text: string, key: string): Promise<void> => {
-  const sent = await quietly(() => $.ui.notify(text, { title: 'cc-flow', key }))
+  const sent = await quietly(() => $.ui.notify(text, { title: 'atedgi-flow', key }))
   if (!sent?.isSent) $.ui.toast(text, { key, place: 'bar' })
 }
 
@@ -545,7 +545,7 @@ const watchdog = async ($: $, b: Board, now: number): Promise<void> => {
     void $.prompt.submit({
       text: `${TAG} watchdog: the ${l.role} is ${what}, last activity ${Math.round((now - l.lastEventAt) / 60_000)} min ago. Check it per the skill's watchdog rule.`,
     })
-    await alert($, `${l.role} is ${what} in ${b.snapshot?.change ?? 'the run'}`, `cc-flow-${l.role}-${state}`)
+    await alert($, `${l.role} is ${what} in ${b.snapshot?.change ?? 'the run'}`, `atedgi-flow-${l.role}-${state}`)
   }
   if (Object.keys(fresh).length > 0) {
     await update($, woken, map => {
@@ -564,7 +564,7 @@ const watchOrchestrator = async ($: $, b: Board, now: number): Promise<void> => 
     $.store.set(`orchestrator-alarm:${b.run}:${orchestrator.updatedAt}`, { by: self, at: now }, { ifVersion: 0 }),
   )
   if (!claim?.isSet) return
-  await alert($, `The cc-flow orchestrator of ${b.snapshot?.change ?? 'the run'} is gone. Check it.`, 'cc-flow-orchestrator-gone')
+  await alert($, `The atedgi-flow orchestrator of ${b.snapshot?.change ?? 'the run'} is gone. Check it.`, 'atedgi-flow-orchestrator-gone')
 }
 
 const recordHistory = async ($: $, b: Board, now: number): Promise<void> => {
@@ -609,7 +609,7 @@ const prune = async ($: $): Promise<void> => {
 
 const statusText = (b: Board, now: number): string => {
   const s = b.snapshot
-  const lines = [`cc-flow ${s?.change ?? b.run}${s ? ` · ${s.step} (${s.status})` : ''}${s?.afk.isOn ? ' · AFK' : ''}`]
+  const lines = [`atedgi-flow ${s?.change ?? b.run}${s ? ` · ${s.step} (${s.status})` : ''}${s?.afk.isOn ? ' · AFK' : ''}`]
   for (const l of Object.values(byRole(b.live))) {
     const st = STATE_LOOK[deriveState(l, now)]
     lines.push(`  ${st.dot} ${l.role.padEnd(12)} ${st.label}${l.preview ? ` · ${l.preview}` : ''} · ${money(l.usd)}`)
@@ -644,7 +644,7 @@ const historyText = async ($: $): Promise<string> => {
 
 /** What the band and pane buttons do. */
 const actions = ($: $): Actions => ({
-  openPane: () => void $.ui.open({ id: PANE, title: 'cc-flow' }),
+  openPane: () => void $.ui.open({ id: PANE, title: 'atedgi-flow' }),
   setTab: (to: Tab) => void update($, tab, () => to),
   control: (target, verb) => {
     void (async () => {
@@ -655,7 +655,7 @@ const actions = ($: $): Actions => ({
         }),
       )
       $.ui.toast(sent?.isDelivered ? `Sent "${verb}" to the ${target.role}` : `Could not reach the ${target.role}`, {
-        key: 'cc-flow-control',
+        key: 'atedgi-flow-control',
         place: 'bar',
       })
     })()
@@ -674,8 +674,8 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     try {
       await $.command.register({
-        name: 'cc-flow',
-        description: 'cc-flow run dashboard (no model turn)',
+        name: 'atedgi-flow',
+        description: 'atedgi-flow run dashboard (no model turn)',
         argumentHint: '[status | use <run dir> [role] | history | off]',
         immediate: true,
       })
@@ -742,7 +742,7 @@ export const register: Register = on => {
     return result
   })
 
-  on('skill.prompt', { skill: 'cc-flow:run' }, async ($, e, next) => {
+  on('skill.prompt', { skill: 'atedgi-flow:run' }, async ($, e, next) => {
     try {
       // A role from the first prompt wins: a worker reading the skill stays a worker.
       if (me === null) await join($, { role: 'orchestrator', run: null })
@@ -804,7 +804,7 @@ export const register: Register = on => {
     try {
       const verdict = guardVerdict(e.tool, asObject(e.input), { writable })
       if (!verdict) return result
-      const reason = `cc-flow route-first: ${verdict.what} belongs to the ${verdict.owner}. Relay it to the ${verdict.owner} session.`
+      const reason = `atedgi-flow route-first: ${verdict.what} belongs to the ${verdict.owner}. Relay it to the ${verdict.owner} session.`
       if (await afkIsOn($)) return { decision: 'deny', reason: `${reason} The engineer is away, so it was not run.` }
 
       return { decision: 'ask', reason: `${reason} Approve only if you told the orchestrator to do it itself.` }
@@ -887,7 +887,7 @@ export const register: Register = on => {
     const result = await next(e)
     if (!isOrchestrator()) return result
 
-    return { sections: [...result.sections, { id: 'cc-flow-route-first', text: ROUTE_FIRST_REMINDER, scope: 'session' }] }
+    return { sections: [...result.sections, { id: 'atedgi-flow-route-first', text: ROUTE_FIRST_REMINDER, scope: 'session' }] }
   })
 
   on('ui.close', async ($, e, next) => {
@@ -896,7 +896,7 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('command.run', { command: 'cc-flow' }, async ($, e) => {
+  on('command.run', { command: 'atedgi-flow' }, async ($, e) => {
     const [verb = '', ...rest] = e.args.trim().split(/\s+/)
 
     if (verb === 'use') {
@@ -938,7 +938,7 @@ export const register: Register = on => {
     if (!me) {
       const runs = await runsUnderCwd($)
       if (runs.length > 1) {
-        const list = runs.map(dir => `  /cc-flow use ${dir}`).join('\n')
+        const list = runs.map(dir => `  /atedgi-flow use ${dir}`).join('\n')
 
         return { text: `Several runs are under this folder; pick one:\n${list}${note}`, isTextDisplayOnly: true }
       }
@@ -948,7 +948,7 @@ export const register: Register = on => {
     }
     await quietly(() => $.store.delete(`closed:${self}`))
     await poll($)
-    await $.ui.open({ id: PANE, title: 'cc-flow' })
+    await $.ui.open({ id: PANE, title: 'atedgi-flow' })
     const b = await read($, board)
     if (!b) return { text: 'Joined as orchestrator; the run appears once STATE.json is written.', isTextDisplayOnly: true }
 
