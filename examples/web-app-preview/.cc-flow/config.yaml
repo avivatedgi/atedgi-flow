@@ -1,0 +1,55 @@
+# A web app with a preview deployment per pull request and seeded test users.
+version: 1
+
+branch_name: feat-<ticket>-<slug>
+ticket:
+  system: linear
+  required: true
+
+worktree:
+  setup: npm ci
+
+models:
+  implementer: opus
+  database: { model: opus, effort: high }   # a scenario of this repository's own
+
+checks:
+  - { name: lint, run: npm run lint, when: any TypeScript file changed }
+  - { name: types, run: npm run typecheck, when: any TypeScript file changed, exclusive: true }
+  - { name: unit, run: npm test, when: any source file changed }
+
+pr:
+  labels: [preview]
+  remove_labels: [wip]
+  instructions: Follow .github/pull_request_template.md
+  review_bots:
+    - { name: Review bot, check: Review bot }
+
+environment:
+  kind: preview
+  url: https://pr-{pr}.preview.example.com
+  status: ./scripts/preview.sh commit {pr}      # prints the commit it runs
+  wait: ./scripts/preview.sh wait {pr} {sha}
+  wake: gh workflow run preview.yml -f pr={pr}
+  logs: ./scripts/preview.sh logs {pr}
+  db_read: ./scripts/preview.sh psql {pr} --read-only
+  scale_up: ./scripts/preview.sh scale {pr} large
+  scale_down: ./scripts/preview.sh scale {pr} default
+
+qa:
+  mode: until-clean
+  screenshots: branch
+  users:
+    - name: admin
+      login: admin@example.com
+      password_command: op read "op://Test users/admin/password"
+    - name: member
+      login: member@example.com
+      password_command: op read "op://Test users/member/password"
+
+afk:
+  preflight:
+    - { name: GitHub, run: gh auth status, fix: gh auth login }
+    - { name: Cloud login, run: ./scripts/preview.sh whoami, fix: ./scripts/preview.sh login }
+  grants:
+    - { name: Wake the preview, run: "gh workflow run preview.yml -f pr={pr}", when: the preview is asleep }

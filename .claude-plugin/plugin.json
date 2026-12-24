@@ -1,0 +1,11 @@
+{
+  "name": "cc-flow",
+  "version": "0.1.0",
+  "description": "One orchestrating session takes a change from an OpenSpec plan to a reviewed, tested pull request through planner, implementer and tester sessions, with a live dashboard and an AFK mode",
+  "author": { "name": "Aviv Atedgi" },
+  "homepage": "https://github.com/avivatedgi/atedgi-cc-flow",
+  "repository": "https://github.com/avivatedgi/atedgi-cc-flow",
+  "license": "MIT",
+  "keywords": ["orchestration", "openspec", "workflow", "qa", "code-review"],
+  "types": "./types/index.d.ts"
+}

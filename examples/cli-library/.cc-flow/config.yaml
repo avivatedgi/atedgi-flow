@@ -1,0 +1,15 @@
+# A command-line tool published as a package: no environment and no browser.
+# QA runs the built command from the worktree.
+version: 1
+
+approvals: [plan, qa]
+
+checks:
+  - { name: test, run: cargo test --locked, when: any Rust file changed, exclusive: true }
+  - { name: lint, run: cargo clippy --locked -- -D warnings, when: any Rust file changed }
+
+qa:
+  mode: once
+  browser: false
+  screenshots: none
+  max_cases: 15

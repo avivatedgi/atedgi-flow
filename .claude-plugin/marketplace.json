@@ -1,0 +1,11 @@
+{
+  "name": "atedgi",
+  "owner": { "name": "Aviv Atedgi" },
+  "plugins": [
+    {
+      "name": "cc-flow",
+      "source": "./",
+      "description": "From an OpenSpec plan to a reviewed, tested pull request through separate Claude Code sessions"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+# How cc-flow works in this repository. Every key, its default and its meaning:
+# docs/configuration.md in the cc-flow plugin. Keep only what differs from the
+# defaults. Personal overrides go in config.local.yaml (git-ignored).
+version: 1
+
+base_branch: main
+branch_name: feat-<slug>
+
+# ticket:
+#   system: github          # or jira, linear, ...
+#   required: true
+
+# steps: { review: true, qa: true }
+# approvals: [plan, review, qa-plan, qa]
+
+checks:
+  - name: test
+    run: npm test
+    when: any source file changed
+  # - name: end-to-end
+  #   run: npm run e2e
+  #   when: a screen or an API route changed
+  #   exclusive: true       # heavy: never beside another check
+
+# pr:
+#   labels: [needs-review]
+#   review_bots:
+#     - { name: Review bot, check: "Review bot" }   # `check` is its name in `gh pr checks`
+
+environment:
+  kind: none                # none | local | preview
+  # url: http://localhost:3000
+  # start: npm run dev
+
+# qa:
+#   users:
+#     - name: admin
+#       login: admin@example.com
+#       password_command: op read "op://Test/admin/password"
+
+# afk:
+#   preflight:
+#     - { name: GitHub, run: gh auth status, fix: gh auth login }
+#   grants:
+#     - { name: Start Docker, run: open -a Docker, when: the container runtime is down }
