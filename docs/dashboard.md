@@ -1,5 +1,14 @@
 # Dashboard
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/dashboard-dark.svg">
+    <img alt="The dashboard during a QA round, with example data" src="../assets/dashboard-light.svg" width="900">
+  </picture>
+  <br>
+  <sub>An illustration with example data.</sub>
+</p>
+
 A live view of a run, the same in every session of it. It comes with the plugin and stays silent outside a run. Needs Claude Code 2.1.341 or newer; on an older version the flow works without it.
 
 | Surface | What it shows |

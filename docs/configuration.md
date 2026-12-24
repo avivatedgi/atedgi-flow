@@ -115,6 +115,57 @@ Every command is optional otherwise. What isn't set is skipped.
 | `afk.preflight[]` | none | Checked before you leave: `name`, `run` (exit 0 is ready), `fix` (what you do otherwise) |
 | `afk.grants[]` | none | What sessions may do alone while you are away: `name`, `run`, `when`. You pick from the list each time |
 
+## Recipes
+
+**A preview deployment per PR.** Say where it is and how to tell which commit it runs:
+
+```yaml
+environment:
+  kind: preview
+  url: https://pr-{pr}.preview.example.com
+  status: ./scripts/preview.sh commit {pr}
+  wait: ./scripts/preview.sh wait {pr} {sha}
+```
+
+**A local server.** The tester starts it from the worktree and stops it at the end:
+
+```yaml
+environment:
+  kind: local
+  url: http://localhost:3000
+  start: npm run dev
+```
+
+**A library or a command-line tool.** Nothing to deploy and no screens:
+
+```yaml
+qa:
+  browser: false
+  screenshots: none
+```
+
+**No QA step.** Review and CI are enough for this repository:
+
+```yaml
+steps: { qa: false }
+approvals: [plan, review]
+```
+
+**A heavy test suite.** Never run it beside another check:
+
+```yaml
+checks:
+  - { name: e2e, run: npm run e2e, when: a screen or an API route changed, exclusive: true }
+```
+
+**Cheaper runs, only for you.** In `config.local.yaml`:
+
+```yaml
+models:
+  implementer: sonnet
+  tester: sonnet
+```
+
 ## Role notes
 
 All optional. Useful headings:

@@ -34,7 +34,7 @@ except ImportError:
     if shutil.which("uv") and not os.environ.get("ATEDGI_FLOW_UV"):
         os.environ["ATEDGI_FLOW_UV"] = "1"
         os.execvp("uv", ["uv", "run", "--no-project", "--with", "pyyaml>=6,<7", "python", *sys.argv])
-    raise SystemExit("config.py needs PyYAML: `python3 -m pip install pyyaml`, or install uv")
+    raise SystemExit("config.py needs PyYAML: `python3 -m pip install pyyaml`, or install uv") from None
 
 ROLES = ("orchestrator", "planner", "implementer", "reviewer", "tester")
 EFFORTS = ("low", "medium", "high", "xhigh", "max")

@@ -1,5 +1,6 @@
 {
   "name": "atedgi",
+  "description": "Claude Code plugins by Aviv Atedgi",
   "owner": { "name": "Aviv Atedgi" },
   "plugins": [
     {
