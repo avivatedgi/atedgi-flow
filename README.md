@@ -21,7 +21,7 @@ Going away? **AFK mode** asks every question up front, runs to the goal you set,
 You need Claude Code, Python 3.10 or newer with PyYAML (or [uv](https://docs.astral.sh/uv/)), `git`, `jq`, the GitHub CLI signed in, and OpenSpec in the repository you use it on.
 
 ```bash
-claude plugin install atedgi-flow --marketplace avivatedgi/atedgi-cc-flow
+claude plugin install atedgi-flow --marketplace avivatedgi/atedgi-flow
 ```
 
 Install it for your user, not for one project: the sessions a run starts need it too.
