@@ -59,6 +59,6 @@ The `version` in `.claude-plugin/plugin.json` decides what users get: Claude Cod
 `1.0.0` is for when those formats are stable. From then on, a breaking change raises the major version.
 
 1. In one pull request, raise the version and describe it in `CHANGELOG.md` under a `## <version>` heading. Say what users have to change, if anything.
-2. Merge it. The [release workflow](.github/workflows/release.yml) runs every check again, then creates the tag `atedgi-flow--v<version>` and a GitHub release with those notes.
+2. Merge it. The [release workflow](.github/workflows/release.yml) runs the Linux checks again, then creates the tag `atedgi-flow--v<version>` and a GitHub release with those notes. It doesn't wait for macOS, so check that the pull request's macOS job passed before you merge.
 
 New users install whatever is on `main`, so keep it working between releases, and release soon after merging a change to the plugin itself. Never move or reuse a tag: a broken release is fixed by the next patch.

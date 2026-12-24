@@ -18,6 +18,8 @@ jobs:
   check:
     name: Check
     uses: ./.github/workflows/ci.yml
+    with:
+      linux_only: true
 
   release:
     name: Release
