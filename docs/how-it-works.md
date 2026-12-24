@@ -26,18 +26,12 @@ You talk to the orchestrator. It passes your words, quoted, to whoever owns the 
 
 ## The steps
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> Plan
-    Plan --> Build: you approve
-    Build --> Review
-    Review --> Build: findings
-    Review --> QA: clean
-    QA --> Build: bugs
-    QA --> Wrap: cases pass
-    Wrap --> [*]: you merge
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/flow-dark.svg">
+    <img alt="Plan, build, review, QA, wrap up. Review findings and QA bugs go back to the build." src="../assets/flow-light.svg" width="900">
+  </picture>
+</p>
 
 | Step | What happens | Ends when |
 |---|---|---|
