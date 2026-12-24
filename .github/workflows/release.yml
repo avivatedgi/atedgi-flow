@@ -1,0 +1,48 @@
+name: Release
+
+# A new version in plugin.json on main becomes a tag and a GitHub release.
+on:
+  push:
+    branches: [main]
+    paths: [.claude-plugin/plugin.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: Release
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # creates the tag and the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Publish the version in plugin.json, unless it is already released
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name=$(jq -r .name .claude-plugin/plugin.json)
+          version=$(jq -r .version .claude-plugin/plugin.json)
+          # Claude Code looks releases up by this tag format.
+          tag="$name--v$version"
+          if [ -n "$(git ls-remote --tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "refs/tags/$tag")" ]; then
+            echo "$tag is already released." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          awk -v heading="## $version" '$0 == heading {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md" || { echo "CHANGELOG.md has no notes for $version" >&2; exit 1; }
+          gh release create "$tag" --target "$GITHUB_SHA" --title "v$version" --notes-file "$RUNNER_TEMP/notes.md"

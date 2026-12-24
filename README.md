@@ -7,6 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/avivatedgi/atedgi-flow/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/avivatedgi/atedgi-flow/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/avivatedgi/atedgi-flow/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/avivatedgi/atedgi-flow?label=release"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <a href="https://code.claude.com/docs/en/plugins"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude_Code-plugin-8b5cf6.svg"></a>
 </p>
@@ -133,6 +134,16 @@ What doesn't fit a key goes in a note per role, in plain words: how sign-in work
 You can turn off review or QA, choose where you approve, set the model for each kind of work, and decide what may happen while you're away. The roles, the order of the steps and your approval of the plan are fixed.
 
 [Every key and ready-made recipes](docs/configuration.md) · Examples: [a web app with previews](examples/web-app-preview/.atedgi-flow/config.yaml), [a command-line tool](examples/cli-library/.atedgi-flow/config.yaml)
+
+## Updates
+
+Claude Code doesn't update plugins from outside its own marketplaces by itself. To get the [latest release](https://github.com/avivatedgi/atedgi-flow/releases):
+
+```bash
+claude plugin marketplace update atedgi && claude plugin update atedgi-flow@atedgi
+```
+
+Then restart your sessions. To have it happen by itself, open `/plugin`, choose **Marketplaces**, then **atedgi**, and turn on auto-update.
 
 ## Documentation
 

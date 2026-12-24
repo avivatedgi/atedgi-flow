@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -75,7 +76,7 @@ jobs:
           claude --version
       # None of these need an account: nothing here calls a model.
       - name: Validate the manifests, skills and dashboard
-        run: claude plugin validate .
+        run: claude plugin validate --strict .
       - name: Test the dashboard
         run: claude plugin test .
       - name: Install the plugin from this checkout

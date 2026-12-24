@@ -25,7 +25,7 @@ claude --plugin-dir .
 CI runs the same commands on every pull request. You need Claude Code 2.1.341 or newer, PyYAML, [Ruff](https://docs.astral.sh/ruff/) and [ShellCheck](https://www.shellcheck.net).
 
 ```bash
-claude plugin validate .
+claude plugin validate --strict .
 ```
 
 ```bash
@@ -46,4 +46,19 @@ ruff check . && ruff format --check . && shellcheck scripts/*.sh
 - **Skills are read by a model, every run.** Say each thing once, in the file of the role that needs it, and prefer cutting a line to adding one.
 - **Three places know the state format**: `skills/run/references/contract.md`, `hooks/model.ts` and the scripts. Change them together.
 - **No private data** in code, tests, examples or screenshots. Use `example.com`.
-- Raise the version in `.claude-plugin/plugin.json` and add a line to `CHANGELOG.md` when users would notice the change.
+
+## Release a version
+
+The `version` in `.claude-plugin/plugin.json` decides what users get: Claude Code updates an installed plugin only when it changes. It is set there and nowhere else.
+
+| Raise | When, before 1.0 |
+|---|---|
+| Patch, `0.1.0` to `0.1.1` | A fix or better wording. Nothing to do for users |
+| Minor, `0.1.1` to `0.2.0` | A new feature, or a change to the configuration, the commands or a run's state |
+
+`1.0.0` is for when those formats are stable. From then on, a breaking change raises the major version.
+
+1. In one pull request, raise the version and describe it in `CHANGELOG.md` under a `## <version>` heading. Say what users have to change, if anything.
+2. Merge it. The [release workflow](.github/workflows/release.yml) runs every check again, then creates the tag `atedgi-flow--v<version>` and a GitHub release with those notes.
+
+New users install whatever is on `main`, so keep it working between releases, and release soon after merging a change to the plugin itself. Never move or reuse a tag: a broken release is fixed by the next patch.
